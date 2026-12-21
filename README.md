@@ -3,7 +3,7 @@
 A local lakehouse over the U.S. Department of Labor's public H-1B data: two fiscal years of
 Labor Condition Applications (Oct 2024 to Sep 2026, about 1.14 million cases), loaded quarter by
 quarter through bronze, silver and gold Delta tables, and served from a SQL Server star schema
-to Power BI.
+with reporting views.
 
 Every LCA is an employer telling the government "we want to hire this person, for this job, at this
 wage, in this place", so the data answers questions like which employers file the most, what each
@@ -11,8 +11,8 @@ occupation pays at each wage level, how long certification takes, and which law 
 filings (Fragomen is first by a wide margin).
 
 ```
- DOL xlsx files            Delta Lake (PySpark)                          SQL Server 2022          Power BI
- one per quarter    ->  bronze  ->  silver  ->  gold   --JDBC-->  stg.*  --T-SQL MERGE-->  dw.*  ->  report
+ DOL xlsx files            Delta Lake (PySpark)                          SQL Server 2022
+ one per quarter    ->  bronze  ->  silver  ->  gold   --JDBC-->  stg.*  --T-SQL MERGE-->  dw.*
  + us_states.csv        raw text    clean,      star                                 rpt.* views
                                     1 row/case  schema
                          \_____________ _control: file log, watermarks, DQ results _____________/
@@ -113,7 +113,6 @@ config/pipeline.yml     sources and rules
 lakehouse/              bronze.py silver.py gold.py quality.py warehouse.py control.py transforms.py
 sql/                    01_tables.sql 02_procedures.sql 03_views.sql
 tests/                  unit tests (pytest)
-powerbi/README.md       report model, DAX measures, row-level security
 scripts/download_lca.sh DOL downloads
 ```
 

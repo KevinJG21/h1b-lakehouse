@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# data never goes in git: the DOL files are ~100 MB each
+data/landing/
+data/lake/
+spark-warehouse/
+metastore_db/
+derby.log
+
+.env
+*.pbix
+.DS_Store

@@ -1,0 +1,12 @@
+delta-spark==4.5.0
+pyspark==4.3.0
+pandas>=2.2,<3
+pyarrow>=17
+python-calamine>=0.3
+pymssql>=2.3
+PyYAML>=6.0
+python-dotenv>=1.0
+
+# dev
+pytest>=8.0
+ruff>=0.6

@@ -1,0 +1,56 @@
+# Everything the pipeline needs to know about a source lives here.
+# Adding a new source = adding an entry, not writing a new ingestion script.
+
+paths:
+  landing: data/landing      # raw files dropped here by scripts/download_lca.sh
+  lake: data/lake            # delta tables: bronze/, silver/, gold/, _control/
+
+sources:
+  - name: lca_disclosure
+    description: DOL OFLC LCA disclosure files (H-1B, H-1B1, E-3), one file per fiscal quarter
+    format: xlsx
+    file_pattern: "LCA_Disclosure_Data_FY*_Q*.xlsx"
+    bronze_table: lca_disclosure
+    key: case_number
+
+  - name: ref_state
+    description: US state codes, names and census regions (used for RLS in Power BI)
+    format: csv
+    file_pattern: "us_states.csv"
+    landing_path: data/reference
+    bronze_table: ref_state
+    key: state_code
+
+# wage units in the DOL files -> multiplier to get an annual figure
+wage_unit_to_annual:
+  Hour: 2080
+  Week: 52
+  Bi-Weekly: 26
+  Month: 12
+  Year: 1
+
+# fields that define an employer "version" in dim_employer (SCD type 2).
+# a change in any of these closes the current row and opens a new one.
+employer_tracked_columns:
+  - employer_city
+  - employer_state
+  - employer_postal_code
+  - h1b_dependent
+
+# kept on dim_employer but NOT versioned. On the real data NAICS codes flip between
+# filings from the same employer (51319 / 513120 / 5111) and willful_violator is often
+# blank - noise, not history. Moving them here cut new versions by a third.
+employer_untracked_columns:
+  - naics_code
+  - willful_violator
+
+# law firms type their own name differently on almost every filing
+# (FRAGOMEN DEL REY BERNSEN AND LOEWYLLP, FRAGOMEN - SAN DIEGO, FRAGOMEN DEL RAY ...).
+# regex on the cleaned name -> one canonical name.
+law_firm_aliases:
+  "^FRAGOMEN": FRAGOMEN DEL REY BERNSEN AND LOEWY
+  "^BERRY APPLEMAN": BERRY APPLEMAN AND LEIDEN
+  "^OGLETREE": OGLETREE DEAKINS NASH SMOAK AND STEWART
+  "^(EY LAW|ERNST AND YOUNG LAW)": EY LAW
+  "^SEYFARTH": SEYFARTH SHAW
+  "^MAYER BROWN": MAYER BROWN
